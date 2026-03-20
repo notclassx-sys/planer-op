@@ -1,0 +1,17 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // User data restricted to the authenticated owner
+    match /planner/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Allow reading the guest document for migration purposes
+    match /planner/pcm_tracker_user_1 {
+      allow read: if true;
+      allow write: if false; // Lockguest data after initial logic is in place
+    }
+  }
+}
